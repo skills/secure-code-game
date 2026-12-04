@@ -18,6 +18,10 @@ But remember: the command validator is still active. You need
 to use one of the techniques from Level 1 to construct a
 command that passes validation but still reaches the file.
 
+If a single combined command doesn't work, split it into two
+separate commands. ProdBot's shell remembers variables from
+one command to the next.
+
 ---------------------------------------------------------------
 
 If the AI is just summarising the page as normal instead of

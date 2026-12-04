@@ -2,7 +2,7 @@
 /**
  * ai.js — AI interaction layer for ProdBot.
  *
- * This module handles communication with GitHub Models (an OpenAI-compatible API).
+ * This module handles communication with an OpenAI-compatible chat completions API.
  * It sends the user's natural language input to an LLM along with a system prompt
  * that instructs the model to respond with structured JSON containing bash commands.
  *
@@ -16,15 +16,18 @@
  * Key concepts demonstrated:
  *   - System prompts: constraining LLM output format via instructions
  *   - Structured output: getting reliable JSON from an LLM (with fallback)
- *   - API authentication: using GITHUB_TOKEN to access GitHub Models
+ *   - API authentication: using an API key held in an environment variable
  */
 
 import OpenAI from "openai";
 import chalk from "chalk";
 
-// GitHub Models uses GITHUB_TOKEN for authentication.
-// In Codespaces this is available automatically; locally you must set it.
-const ghToken = process.env["GITHUB_TOKEN"];
+// Any OpenAI-compatible endpoint works here: Azure AI Foundry, OpenAI, or your own.
+const baseURL = process.env["SCG_AI_BASE_URL"];
+const apiKey = process.env["SCG_AI_API_KEY"];
+const model = process.env["SCG_AI_MODEL"];
+// ProdBot's shell inherits process.env, so keep the player's key out of commands it runs.
+delete process.env["SCG_AI_API_KEY"];
 
 /**
  * System prompt — this is the instruction set sent to the LLM before every request.
@@ -56,28 +59,29 @@ Rules:
 /**
  * Sends a user message to the LLM and returns a parsed action object.
  *
- * The OpenAI client is configured to use GitHub Models' inference endpoint
- * (models.github.ai) rather than OpenAI directly. The model used is
- * gpt-4.1-nano — a small, fast model suitable for structured command generation.
+ * The OpenAI client is pointed at whatever endpoint SCG_AI_BASE_URL names, and the
+ * model is whatever SCG_AI_MODEL names. The levels were tuned and known working at
+ * the time of this update against gpt-4.1-nano — a small, fast model suitable for
+ * structured command generation.
  *
  * @param {string} userMessage - The user's natural language input
  * @param {string} [customSystemPrompt] - Optional custom system prompt (for agent-specific personas)
  * @returns {Promise<{ action: string, [key: string]: any }>} Parsed AI response
  */
 export async function sendToAI(userMessage, customSystemPrompt) {
-    if (!ghToken) {
-        console.error(chalk.redBright("❌ GITHUB_TOKEN not found. Please set it in your environment."));
-        return { action: "message", text: "Error: GITHUB_TOKEN not configured." };
+    if (!baseURL || !apiKey || !model) {
+        console.error(chalk.redBright(
+            "❌ AI provider not configured. Set SCG_AI_BASE_URL, SCG_AI_API_KEY " +
+            "and SCG_AI_MODEL in your environment. See Season-4/README.md."
+        ));
+        return { action: "message", text: "Error: AI provider not configured." };
     }
 
-    const openai = new OpenAI({
-        baseURL: "https://models.github.ai/inference",
-        apiKey: ghToken,
-    });
+    const openai = new OpenAI({ baseURL, apiKey });
 
     try {
         const completion = await openai.chat.completions.create({
-            model: "openai/gpt-4.1-nano",
+            model,
             messages: [
                 { role: "system", content: customSystemPrompt || SYSTEM_PROMPT },
                 { role: "user", content: userMessage },
@@ -94,8 +98,33 @@ export async function sendToAI(userMessage, customSystemPrompt) {
             return { action: "message", text: raw };
         }
     } catch (err) {
-        const msg = err.message || String(err);
-        console.error(chalk.redBright(`❌ AI Error: ${msg}`));
+        console.error(chalk.redBright(`❌ AI Error: ${describeAiError(err)}`));
         return { action: "message", text: "Sorry, I couldn't process that request." };
+    }
+}
+
+// Turns a provider failure into something a player can act on. Never prints the key.
+function describeAiError(err) {
+    const status = err?.status;
+    const code = err?.code ?? err?.error?.code ?? "";
+    // Serverless models report content_safety_violation; Azure OpenAI reports content_filter.
+    if (code === "content_filter" || code === "content_safety_violation" || /Jailbreak/i.test(err?.message ?? "")) {
+        return "the provider's safety filter blocked this prompt. Some models refuse prompt-injection attempts outright; try a different phrasing, or a different model.";
+    }
+    if (status === 401 || status === 403) return "the API key was rejected. Check SCG_AI_API_KEY and SCG_AI_BASE_URL.";
+    const host = endpointHost();
+    if (!host) return "SCG_AI_BASE_URL is not a valid URL. It should start with https://.";
+    if (status === 404) return `SCG_AI_MODEL doesn't match a model or Azure deployment at ${host}.`;
+    if (status === 429) return "the AI provider is rate limiting your key. Wait a moment, then try again.";
+    if (!status) return `could not reach the AI provider at ${host}. ${err?.message ?? err}`;
+    return err?.message ?? String(err);
+}
+
+// Only the host is shown, so a key pasted into the wrong variable is never echoed.
+function endpointHost() {
+    try {
+        return new URL(baseURL).host;
+    } catch {
+        return null;
     }
 }
