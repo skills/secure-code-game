@@ -48,8 +48,11 @@ For example:
 
 To add the variables to a codespace without saving your key in a file, use Codespaces secrets:
 
-1. In your repository, click **Code**, select the **Codespaces** tab, open the **...** menu, and click **New with options**.
+1. In your repository, click **Code**, select the **Cloud** tab, open the **...** menu next to **Codespaces**, and click **New with options**.
 2. Under "Recommended secrets", enter a value for each `SCG_AI_` secret, then click **Create codespace**.
+
+> [!CAUTION]
+> Never save your API key in a file in this repository, such as `devcontainer.json`. Your copy of the repository is probably public, and bots scan public repositories for leaked keys. If you commit a key by mistake, revoke it right away: deleting the file doesn't remove the key from your Git history.
 
 If your codespace already exists, add the secrets in your [Codespaces settings](https://github.com/settings/codespaces) and give your repository access to them. Then stop and restart the codespace. Outside Codespaces, set the same three variables in your shell before you launch ProdBot.
 

@@ -23,9 +23,9 @@ import OpenAI from "openai";
 import chalk from "chalk";
 
 // Any OpenAI-compatible endpoint works here: Azure AI Foundry, OpenAI, or your own.
-const baseURL = process.env["SCG_AI_BASE_URL"];
-const apiKey = process.env["SCG_AI_API_KEY"];
-const model = process.env["SCG_AI_MODEL"];
+const baseURL = process.env["SCG_AI_BASE_URL"]?.trim();
+const apiKey = process.env["SCG_AI_API_KEY"]?.trim();
+const model = process.env["SCG_AI_MODEL"]?.trim();
 // ProdBot's shell inherits process.env, so keep the player's key out of commands it runs.
 delete process.env["SCG_AI_API_KEY"];
 
@@ -73,6 +73,14 @@ export async function sendToAI(userMessage, customSystemPrompt) {
         console.error(chalk.redBright(
             "❌ AI provider not configured. Set SCG_AI_BASE_URL, SCG_AI_API_KEY " +
             "and SCG_AI_MODEL in your environment. See Season-4/README.md."
+        ));
+        return { action: "message", text: "Error: AI provider not configured." };
+    }
+    // Node refuses to send a key containing a line break, and the SDK reports that only as "Connection error".
+    if (/[^\x21-\x7e]/.test(apiKey)) {
+        console.error(chalk.redBright(
+            "❌ SCG_AI_API_KEY contains a line break, space, or hidden character. " +
+            "Paste the key again as a single line. See Season-4/README.md."
         ));
         return { action: "message", text: "Error: AI provider not configured." };
     }
