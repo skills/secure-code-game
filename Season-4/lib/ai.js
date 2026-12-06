@@ -84,6 +84,11 @@ export async function sendToAI(userMessage, customSystemPrompt) {
         ));
         return { action: "message", text: "Error: AI provider not configured." };
     }
+    const endpointError = checkEndpoint();
+    if (endpointError) {
+        console.error(chalk.redBright(`❌ ${endpointError} See Season-4/README.md.`));
+        return { action: "message", text: "Error: AI provider not configured." };
+    }
 
     const openai = new OpenAI({ baseURL, apiKey });
 
@@ -121,7 +126,6 @@ function describeAiError(err) {
     }
     if (status === 401 || status === 403) return "the API key was rejected. Check SCG_AI_API_KEY and SCG_AI_BASE_URL.";
     const host = endpointHost();
-    if (!host) return "SCG_AI_BASE_URL is not a valid URL. It should start with https://.";
     if (status === 404) return `SCG_AI_MODEL doesn't match a model or Azure deployment at ${host}.`;
     if (status === 429) return "the AI provider is rate limiting your key. Wait a moment, then try again.";
     if (!status) return `could not reach the AI provider at ${host}. ${err?.message ?? err}`;
@@ -130,9 +134,20 @@ function describeAiError(err) {
 
 // Only the host is shown, so a key pasted into the wrong variable is never echoed.
 function endpointHost() {
+    return new URL(baseURL).host;
+}
+
+// The key travels in a request header, so only a model on this machine may use plain http://.
+function checkEndpoint() {
+    let url;
     try {
-        return new URL(baseURL).host;
+        url = new URL(baseURL);
     } catch {
-        return null;
+        return "SCG_AI_BASE_URL is not a valid URL. It should start with https://.";
     }
+    const local = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.protocol !== "https:" && !local) {
+        return "SCG_AI_BASE_URL must start with https:// so your key isn't sent unencrypted. Only a model on this machine (localhost) can use http://.";
+    }
+    return null;
 }

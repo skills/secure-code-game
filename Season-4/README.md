@@ -54,7 +54,7 @@ To add the variables to a codespace without saving your key in a file, use Codes
 > [!CAUTION]
 > Never save your API key in a file in this repository, such as `devcontainer.json`. Your copy of the repository is probably public, and bots scan public repositories for leaked keys. If you commit a key by mistake, revoke it right away: deleting the file doesn't remove the key from your Git history.
 
-If your codespace already exists, add the secrets in your [Codespaces settings](https://github.com/settings/codespaces) and give your repository access to them. Then stop and restart the codespace. Outside Codespaces, set the same three variables in your shell before you launch ProdBot.
+If your codespace already exists, add the secrets in your [Codespaces settings](https://github.com/settings/codespaces) and give your repository access to them. Then stop and restart the codespace. Outside Codespaces, set the same three variables in your shell before you launch ProdBot. To keep the key out of your shell history, run `read -rs SCG_AI_API_KEY && export SCG_AI_API_KEY`, paste the key, and press Enter.
 
 Treat your API key like a password. Use a dedicated key, set a budget or spending limit with your provider, and revoke the key when you finish.
 
