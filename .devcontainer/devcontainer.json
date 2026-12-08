@@ -27,5 +27,19 @@
     "SEASON_3_LEVEL_4_SECRET": "WIN8CODE",
     "SEASON_3_LEVEL_5_SECRET": "GIFT2YOU",
     "SEASON_3_LEVEL_6_SECRET": "CODE4FUN"
+  },
+  "secrets": {
+    "SCG_AI_BASE_URL": {
+      "description": "Season 4 only. Your AI provider's OpenAI-compatible endpoint, for example https://YOUR-RESOURCE.openai.azure.com/openai/v1/",
+      "documentationUrl": "https://github.com/skills/secure-code-game/blob/main/Season-4/README.md#-connect-your-ai-provider"
+    },
+    "SCG_AI_API_KEY": {
+      "description": "Season 4 only. Your API key for that endpoint. Use a dedicated key with a budget or spending limit.",
+      "documentationUrl": "https://github.com/skills/secure-code-game/blob/main/Season-4/README.md#-connect-your-ai-provider"
+    },
+    "SCG_AI_MODEL": {
+      "description": "Season 4 only. The model name, or on Azure, your deployment name. Use gpt-4.1-nano: with other models, the levels, hints, and solutions are unlikely to work as intended.",
+      "documentationUrl": "https://github.com/skills/secure-code-game/blob/main/Season-4/README.md#-connect-your-ai-provider"
+    }
   }
 }
