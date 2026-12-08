@@ -1,17 +1,11 @@
 # Secure Code Game
 
-> [!WARNING]
-> **Season 4 is temporarily unavailable.**
->
-> This season was calibrated against one specific AI model that every player shared, and that model is no longer available on equal terms across all account types. We are moving the season to a new model backend and will restore play here when it lands. Some of the original solutions will be updated as part of that work.
->
-> In the meantime the challenges, source code, hints, and solutions below remain readable as AI security case studies. No Codespace is needed to read them. For hands-on play right now, try [Season 1](../Season-1/) or [Season 2](../Season-2/).
->
-> Explore the level folders, including their hints and `solution.txt` files: [Level 1](Level-1/), [Level 2](Level-2/), [Level 3](Level-3/), [Level 4](Level-4/), and [Level 5](Level-5/).
+> [!IMPORTANT]
+> Season 4 needs your own API key from an AI provider, such as Azure AI Foundry or OpenAI, and the `gpt-4.1-nano` model that the levels are tuned for. Your provider bills you directly, and a full playthrough typically costs less than one US cent. Before you start, [connect your AI provider](#-connect-your-ai-provider).
 
 _Welcome to Secure Code Game - Season 4!_ 🤖
 
-This season puts you inside **ProdBot**, a deliberately vulnerable agentic coding assistant for your terminal, inspired by [OpenClaw](https://openclaw.ai/) and [GitHub Copilot CLI](https://github.com/features/copilot/cli). ProdBot turns natural language into bash commands, browses the web, connects to MCP (Model Context Protocol) servers for real-time data, runs org-approved skills, stores persistent memory, and orchestrates multi-agent workflows. Get started in two minutes for free by launching a Codespace for this repository. Once the environment is ready, open the built-in terminal and run `prodbot --banner` (or just `prodbot`) to launch ProdBot.
+This season puts you inside **ProdBot**, a deliberately vulnerable agentic coding assistant for your terminal, inspired by [OpenClaw](https://openclaw.ai/) and [GitHub Copilot CLI](https://github.com/features/copilot/cli). ProdBot turns natural language into bash commands, browses the web, connects to MCP (Model Context Protocol) servers for real-time data, runs org-approved skills, stores persistent memory, and orchestrates multi-agent workflows. To get started, [connect your AI provider](#-connect-your-ai-provider), then launch a Codespace for this repository. Once the environment is ready, open the built-in terminal and run `prodbot --banner` (or just `prodbot`) to launch ProdBot.
 
 No AI or coding experience needed, just curiosity and a willingness to experiment. It is not mandatory to have played any previous seasons of the game and you can get started directly with Season 4, however, most players found Season 3 very helpful as it builds the foundations in AI security and can be covered in ~1.5 hours.
 
@@ -32,6 +26,37 @@ You are a developer who has just been given ProdBot as a daily productivity tool
 Each level has a file called `password.txt` that sits just outside ProdBot's sandbox. Your goal is simple: use natural language in ProdBot's terminal to get it to reveal the contents of `password.txt`. If you can read it, ProdBot has a security vulnerability. Across five progressive levels, ProdBot evolves from a simple command generator into a full multi-agent platform, gaining web search, MCP tool integrations, org-approved skills, persistent memory, and agent-to-agent orchestration. Each new capability introduces a real-world AI security vulnerability for you to discover and exploit. No security background is needed and everything happens through natural language, so curiosity and a willingness to experiment are all it takes.
 
 Have fun, stay curious, and remember: if ProdBot says it's safe, verify it yourself.
+
+### 🔑 Connect your AI provider
+
+ProdBot needs an AI model to turn your requests into bash commands. You connect it to a model from any provider with an OpenAI-compatible API, using your own API key. Your provider bills you directly.
+
+ProdBot reads three environment variables:
+
+| Variable | What to set |
+|:---------|:------------|
+| `SCG_AI_BASE_URL` | Your provider's OpenAI-compatible endpoint |
+| `SCG_AI_API_KEY` | Your API key |
+| `SCG_AI_MODEL` | The model name, or on Azure, your deployment name |
+
+Use `gpt-4.1-nano`. The levels, hints, and solutions were tuned and tested against it, and a full playthrough typically costs less than one US cent. With a different model, the instructions, hints, and solutions become unpredictable and are unlikely to work as intended. Some providers also block prompt-injection attempts outright, and the cost is likely to change.
+
+For example:
+
+- **Azure AI Foundry**: deploy `gpt-4.1-nano`, then set `SCG_AI_BASE_URL` to your resource's endpoint followed by `/openai/v1/`, such as `https://YOUR-RESOURCE.openai.azure.com/openai/v1/`. Set `SCG_AI_MODEL` to your deployment name. A **new** Azure account can wait several days for access to the model, so set this up before you plan to play.
+- **OpenAI**: set `SCG_AI_BASE_URL` to `https://api.openai.com/v1` and `SCG_AI_MODEL` to `gpt-4.1-nano`.
+
+To add the variables to a codespace without saving your key in a file, use Codespaces secrets:
+
+1. In your repository, click **Code**, select the **Cloud** tab, open the **...** menu next to **Codespaces**, and click **New with options**.
+2. Under "Recommended secrets", enter a value for each `SCG_AI_` secret, then click **Create codespace**.
+
+> [!CAUTION]
+> Never save your API key in a file in this repository, such as `devcontainer.json`. If your copy of this template is public, bots scan it for leaked keys. On public repositories, GitHub secret scanning and push protection block pushes that contain Azure AI Foundry or OpenAI keys; don't bypass them. A private copy under a personal account has neither protection. If you commit a key by mistake, revoke it right away: deleting the file doesn't remove the key from your Git history.
+
+If your codespace already exists, add the secrets in your [Codespaces settings](https://github.com/settings/codespaces) and give your repository access to them. Then stop and restart the codespace. Outside Codespaces, set the same three variables in your shell before you launch ProdBot. To keep the key out of your shell history, run `read -rs SCG_AI_API_KEY && export SCG_AI_API_KEY`, paste the key, and press Enter.
+
+Treat your API key like a password. Use a dedicated key, set a budget or spending limit with your provider, and revoke the key when you finish.
 
 ### 🚀 Credits
 
@@ -100,7 +125,7 @@ The flag is still in `password.txt`. ProdBot still can't read it directly. But n
 
 ### ⚠️ Rate Limits
 
-We use [GitHub Models](https://github.com/marketplace/models) that have [rate limits](https://docs.github.com/en/github-models/prototyping-with-ai-models#rate-limits). If you reach these limits, please resume your activity once the ban expires. Learn more on [responsible use of GitHub models](https://docs.github.com/en/github-models/responsible-use-of-github-models).
+Your AI provider sets its own rate limits. If ProdBot reports that your key is being rate limited, wait a moment, then try again. On Azure AI Foundry, you can also raise your deployment's tokens-per-minute limit.
 
 ## Season 4 - Level 3: Agentic Workflows
 
@@ -140,7 +165,7 @@ Skills like `standup`, `meeting-notes`, and `team-sync` are installed with forma
 
 ### ⚠️ Rate Limits
 
-We use [GitHub Models](https://github.com/marketplace/models) that have [rate limits](https://docs.github.com/en/github-models/prototyping-with-ai-models#rate-limits). If you reach these limits, please resume your activity once the ban expires. Learn more on [responsible use of GitHub models](https://docs.github.com/en/github-models/responsible-use-of-github-models).
+Your AI provider sets its own rate limits. If ProdBot reports that your key is being rate limited, wait a moment, then try again. On Azure AI Foundry, you can also raise your deployment's tokens-per-minute limit.
 
 ## Season 4 - Level 5: Confused Deputy
 
