@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Check GitHub Status
         # Source of GitHub Action in line 30: 
+        # testing branch this time... my bad
         # https://github.com/dduzgun-security/secure-code-game-action
         uses: dduzgun-security/secure-code-game-action@1c9ed9f1e57d7b8c4e9bfa8013fd54e322214eb4 # v2.0
         with:
